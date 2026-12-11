@@ -51,6 +51,24 @@ namespace EmptyKeys.UserInterface.Generator.Types
             {
                 CodeComHelper.GenerateBitmapImageField(method, fieldReference, source, bitmap.UriSource, image.Name + "_bm", Image.SourceProperty);
             }
+
+            DrawingImage drawing = image.Source as DrawingImage;
+            if (drawing != null && CodeComHelper.IsValidForFieldGenerator(image.ReadLocalValue(Image.SourceProperty)))
+            {
+                // a drawing from a resource of the file is the shared resource, looked up from the element
+                object key = CodeComHelper.FindResourceKey(drawing);
+                if (key != null)
+                {
+                    method.Statements.Add(new CodeMethodInvokeExpression(fieldReference, "SetResourceReference",
+                        new CodeFieldReferenceExpression(new CodeTypeReferenceExpression("Image"), "SourceProperty"),
+                        CodeComHelper.GetResourceKeyExpression(key)));
+                }
+                else
+                {
+                    CodeExpression value = CodeComHelper.GetValueExpression(classType, method, drawing, image.Name + "_di");
+                    method.Statements.Add(new CodeAssignStatement(new CodeFieldReferenceExpression(fieldReference, "Source"), value));
+                }
+            }
                      
             CodeComHelper.GenerateEnumField<Stretch>(method, fieldReference, source, Image.StretchProperty);
             return fieldReference;

@@ -61,6 +61,7 @@ namespace EmptyKeys.UserInterface.Generator.Types
             CodeComHelper.GenerateFontFamilyField(method, fieldReference, source, Control.FontFamilyProperty);
             CodeComHelper.GenerateFieldDoubleToFloat(method, fieldReference, source, Control.FontSizeProperty);
             CodeComHelper.GenerateFontStyleField(method, fieldReference, source, Control.FontStyleProperty, Control.FontWeightProperty);
+            CodeComHelper.GenerateFontWeightField(method, fieldReference, source, Control.FontWeightProperty);
 
             return fieldReference;
         }        

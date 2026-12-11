@@ -98,5 +98,87 @@ namespace EmptyKeys.UserInterface.Designer
         {
             obj.SetValue(IsMouseWheelEnabledProperty, value);
         }
+
+        /// <summary>
+        /// The panning deceleration rate property: the fraction of its speed the content gliding after a drag keeps
+        /// each millisecond
+        /// </summary>
+        public static readonly DependencyProperty PanningDecelerationRateProperty =
+            DependencyProperty.RegisterAttached("PanningDecelerationRate", typeof(double), typeOfThis,
+            new FrameworkPropertyMetadata(0.995));
+
+        /// <summary>
+        /// Gets the panning deceleration rate.
+        /// </summary>
+        /// <param name="obj">The object.</param>
+        /// <returns></returns>
+        public static double GetPanningDecelerationRate(DependencyObject obj)
+        {
+            return (double)obj.GetValue(PanningDecelerationRateProperty);
+        }
+
+        /// <summary>
+        /// Sets the panning deceleration rate.
+        /// </summary>
+        /// <param name="obj">The object.</param>
+        /// <param name="value">The value.</param>
+        public static void SetPanningDecelerationRate(DependencyObject obj, double value)
+        {
+            obj.SetValue(PanningDecelerationRateProperty, value);
+        }
+
+        /// <summary>
+        /// The panning overscroll property: how far, in pixels, the content can be stretched past its edges
+        /// </summary>
+        public static readonly DependencyProperty PanningOverscrollProperty =
+            DependencyProperty.RegisterAttached("PanningOverscroll", typeof(double), typeOfThis,
+            new FrameworkPropertyMetadata(120.0));
+
+        /// <summary>
+        /// Gets the panning overscroll.
+        /// </summary>
+        /// <param name="obj">The object.</param>
+        /// <returns></returns>
+        public static double GetPanningOverscroll(DependencyObject obj)
+        {
+            return (double)obj.GetValue(PanningOverscrollProperty);
+        }
+
+        /// <summary>
+        /// Sets the panning overscroll.
+        /// </summary>
+        /// <param name="obj">The object.</param>
+        /// <param name="value">The value.</param>
+        public static void SetPanningOverscroll(DependencyObject obj, double value)
+        {
+            obj.SetValue(PanningOverscrollProperty, value);
+        }
+
+        /// <summary>
+        /// The gamepad scroll speed property: pixels per second at full deflection of the right thumb stick
+        /// </summary>
+        public static readonly DependencyProperty GamepadScrollSpeedProperty =
+            DependencyProperty.RegisterAttached("GamepadScrollSpeed", typeof(double), typeOfThis,
+            new FrameworkPropertyMetadata(1200.0));
+
+        /// <summary>
+        /// Gets the gamepad scroll speed.
+        /// </summary>
+        /// <param name="obj">The object.</param>
+        /// <returns></returns>
+        public static double GetGamepadScrollSpeed(DependencyObject obj)
+        {
+            return (double)obj.GetValue(GamepadScrollSpeedProperty);
+        }
+
+        /// <summary>
+        /// Sets the gamepad scroll speed.
+        /// </summary>
+        /// <param name="obj">The object.</param>
+        /// <param name="value">The value.</param>
+        public static void SetGamepadScrollSpeed(DependencyObject obj, double value)
+        {
+            obj.SetValue(GamepadScrollSpeedProperty, value);
+        }
     }
 }

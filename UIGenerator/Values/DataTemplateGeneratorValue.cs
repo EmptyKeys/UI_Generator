@@ -50,14 +50,22 @@ namespace EmptyKeys.UserInterface.Generator.Values
             Type oldDataType = BindingGenerator.Instance.ActiveDataType;
             BindingGenerator.Instance.ActiveDataType = dataType;
             string creator = CodeComHelper.GenerateTemplate(parentClass, method, content, variableName);
-            BindingGenerator.Instance.ActiveDataType = oldDataType;
 
-            if (dataType != null)
-            {                
-                return new CodeObjectCreateExpression("DataTemplate", new CodeTypeOfExpression(dataType.FullName), new CodeSnippetExpression(creator));
+            CodeObjectCreateExpression create = dataType != null
+                ? new CodeObjectCreateExpression("DataTemplate", new CodeTypeOfExpression(dataType.FullName), new CodeSnippetExpression(creator))
+                : new CodeObjectCreateExpression("DataTemplate", new CodeSnippetExpression(creator));
+            if (dataTemplate.Triggers.Count == 0)
+            {
+                BindingGenerator.Instance.ActiveDataType = oldDataType;
+                return create;
             }
 
-            return new CodeObjectCreateExpression("DataTemplate", new CodeSnippetExpression(creator));
+            // the ContentPresenter that applies the template owns its triggers; their data trigger bindings read the
+            // content like the bindings of the template
+            method.Statements.Add(new CodeVariableDeclarationStatement("DataTemplate", variableName, create));
+            CodeComHelper.GenerateTriggers(parentClass, method, variableName, typeof(System.Windows.Controls.ContentPresenter), dataTemplate.Triggers);
+            BindingGenerator.Instance.ActiveDataType = oldDataType;
+            return new CodeVariableReferenceExpression(variableName);
         }
     }
 }

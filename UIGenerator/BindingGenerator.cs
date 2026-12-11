@@ -152,6 +152,16 @@ namespace EmptyKeys.UserInterface.Generator
                 return false;
             }
 
+            // an attached property in the path ("(InputDevices.ActiveInputDevice)") is read as a dependency property,
+            // the binding reads the other parts by reflection
+            foreach (object parameter in propertyPath.PathParameters)
+            {
+                if (parameter is System.Windows.DependencyProperty)
+                {
+                    return false;
+                }
+            }
+
             string path = propertyPath.Path;
             string[] pathParts = path.Split(partSeparator, StringSplitOptions.RemoveEmptyEntries);
             bool isCollectionProperty = false;

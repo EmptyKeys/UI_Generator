@@ -66,6 +66,81 @@ namespace EmptyKeys.UserInterface.Designer.Input
         }
 
         /// <summary>
+        /// The hint text property: the label of the binding in a hint bar
+        /// </summary>
+        public static readonly DependencyProperty HintTextProperty =
+            DependencyProperty.Register("HintText", typeof(string), typeof(GamepadBinding), new FrameworkPropertyMetadata(null));
+
+        /// <summary>
+        /// Gets or sets the label of the binding in a hint bar.
+        /// </summary>
+        public string HintText
+        {
+            get { return (string)GetValue(HintTextProperty); }
+            set { SetValue(HintTextProperty, value); }
+        }
+
+        /// <summary>
+        /// The hint order property: the place of the binding in a hint bar
+        /// </summary>
+        public static readonly DependencyProperty HintOrderProperty =
+            DependencyProperty.Register("HintOrder", typeof(int), typeof(GamepadBinding), new FrameworkPropertyMetadata(0));
+
+        /// <summary>
+        /// Gets or sets the place of the binding in a hint bar.
+        /// </summary>
+        public int HintOrder
+        {
+            get { return (int)GetValue(HintOrderProperty); }
+            set { SetValue(HintOrderProperty, value); }
+        }
+
+        /// <summary>
+        /// The activate on property: when the command runs
+        /// </summary>
+        public static readonly DependencyProperty ActivateOnProperty =
+            DependencyProperty.Register("ActivateOn", typeof(InputActivation), typeof(GamepadBinding), new FrameworkPropertyMetadata(InputActivation.Press));
+
+        /// <summary>
+        /// Gets or sets when the command runs: on the press, on the release, or after the button is held.
+        /// </summary>
+        public InputActivation ActivateOn
+        {
+            get { return (InputActivation)GetValue(ActivateOnProperty); }
+            set { SetValue(ActivateOnProperty, value); }
+        }
+
+        /// <summary>
+        /// The hold time property (milliseconds)
+        /// </summary>
+        public static readonly DependencyProperty HoldTimeProperty =
+            DependencyProperty.Register("HoldTime", typeof(double), typeof(GamepadBinding), new FrameworkPropertyMetadata(500.0));
+
+        /// <summary>
+        /// Gets or sets how long, in milliseconds, the button is held to run a Hold binding.
+        /// </summary>
+        public double HoldTime
+        {
+            get { return (double)GetValue(HoldTimeProperty); }
+            set { SetValue(HoldTimeProperty, value); }
+        }
+
+        /// <summary>
+        /// The is repeat enabled property
+        /// </summary>
+        public static readonly DependencyProperty IsRepeatEnabledProperty =
+            DependencyProperty.Register("IsRepeatEnabled", typeof(bool), typeof(GamepadBinding), new FrameworkPropertyMetadata(false));
+
+        /// <summary>
+        /// Gets or sets whether the command repeats while the button is held.
+        /// </summary>
+        public bool IsRepeatEnabled
+        {
+            get { return (bool)GetValue(IsRepeatEnabledProperty); }
+            set { SetValue(IsRepeatEnabledProperty, value); }
+        }
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="GamepadBinding"/> class.
         /// </summary>
         public GamepadBinding()

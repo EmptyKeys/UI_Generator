@@ -44,6 +44,8 @@ namespace EmptyKeys.UserInterface.Generator.Types
             ItemsControl itemsControl = source as ItemsControl;
             CodeComHelper.GenerateTemplateStyleField(classType, method, fieldReference, source, ItemsControl.ItemsPanelProperty);
             CodeComHelper.GenerateTemplateStyleField(classType, method, fieldReference, source, ItemsControl.ItemTemplateProperty);
+            CodeComHelper.GenerateTemplateStyleField(classType, method, fieldReference, source, ItemsControl.ItemTemplateSelectorProperty, itemsControl.Name + "_its");
+            CodeComHelper.GenerateTemplateStyleField(classType, method, fieldReference, source, ItemsControl.ItemContainerStyleProperty, itemsControl.Name + "_ics");
 
             if (itemsControl.Items.Count > 0)
             {

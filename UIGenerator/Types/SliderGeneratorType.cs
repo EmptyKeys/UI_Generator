@@ -43,6 +43,14 @@ namespace EmptyKeys.UserInterface.Generator.Types
             CodeComHelper.GenerateEnumField<Orientation>(method, fieldReference, source, Slider.OrientationProperty);
             CodeComHelper.GenerateField<bool>(method, fieldReference, source, Slider.IsSnapToTickEnabledProperty);
             CodeComHelper.GenerateFieldDoubleToFloat(method, fieldReference, source, Slider.TickFrequencyProperty);
+            CodeComHelper.GenerateField<bool>(method, fieldReference, source, Slider.IsMoveToPointEnabledProperty);
+            CodeComHelper.GenerateField<bool>(method, fieldReference, source, Slider.IsDirectionReversedProperty);
+            CodeComHelper.GenerateField<int>(method, fieldReference, source, Slider.DelayProperty);
+            CodeComHelper.GenerateField<int>(method, fieldReference, source, Slider.IntervalProperty);
+            CodeComHelper.GenerateEnumField<System.Windows.Controls.Primitives.TickPlacement>(method, fieldReference, source, Slider.TickPlacementProperty);
+            TickBarGeneratorType.GenerateTicks(method, fieldReference, source, Slider.TicksProperty);
+            CodeComHelper.GenerateEnumField<System.Windows.Controls.Primitives.AutoToolTipPlacement>(method, fieldReference, source, Slider.AutoToolTipPlacementProperty);
+            CodeComHelper.GenerateField<int>(method, fieldReference, source, Slider.AutoToolTipPrecisionProperty);
 
             return fieldReference;
         }

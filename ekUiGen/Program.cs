@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -17,7 +16,7 @@ namespace ekUiGen
         [STAThread]
         static int Main(string[] args)
         {
-            Console.WriteLine("Empty Keys (c) 2019 User Interface Generator Console v" + Assembly.GetExecutingAssembly().GetName().Version.ToString());
+            Console.WriteLine("Empty Keys (c) 2026 User Interface Generator Console v" + Assembly.GetExecutingAssembly().GetName().Version.ToString());
 
             bool showHelp = false;
             bool ignoreImageAssets = false;
@@ -28,11 +27,13 @@ namespace ekUiGen
             string outputDirectory = string.Empty;
             string assetOutputDirectory = string.Empty;
             string assetInputDirectory = string.Empty;
-            RenderMode renderMode = RenderMode.SunBurn;
+            RenderMode renderMode = RenderMode.MonoGame;
             string desiredNamespace = string.Empty;
             string buildDir = string.Empty;
             string defaultAssembly = string.Empty;
             string headerFile = string.Empty;
+            string svgDirectory = string.Empty;
+            string svgOutputFile = string.Empty;
 
             var optionSet = new OptionSet()
                 .Add("?|help|h", "Command line help", o => showHelp = o != null)
@@ -51,7 +52,11 @@ namespace ekUiGen
                 .Add("generate-bindings", "Generate data bindings", o => generateBindings = o != null)
                 .Add<string>("da|defaultAssembly=", "Assembly name to use for clr-namespaces without an assembly", o => defaultAssembly = o)
                 .Add<string>("header=", "Header file for generated .cs files", o => headerFile = o)
-                .Add("images_with_extensions", "Generate images assets with extensions.", o => imagesWithExt = o != null);
+                .Add("images_with_extensions", "Generate images assets with extensions.", o => imagesWithExt = o != null)
+                .Add<string>("svg=", "Directory with .svg files to convert into a XAML resource dictionary of DrawingImages (before the XAML files are generated)", o => svgDirectory = o)
+                .Add<string>("svg-out=", "The XAML resource dictionary file the .svg files are written to (keys: the file names without extension)", o => svgOutputFile = o)
+                .Add("markup-fonts", "Generate the bold, italic and bold italic fonts of text blocks with a bound Text (markup tags in the text)", o => FontGenerator.Instance.MarkupFontVariants = o != null)
+                .Add("no-font-registration", "Do not register the fonts in the generated code (the app registers its own fonts with FontManager)", o => FontGenerator.Instance.RegisterFonts = o == null);
 
             try
             {
@@ -69,6 +74,34 @@ namespace ekUiGen
             {
                 ShowHelp(optionSet);
                 return 0;
+            }
+
+            if (!string.IsNullOrEmpty(svgDirectory) || !string.IsNullOrEmpty(svgOutputFile))
+            {
+                if (string.IsNullOrEmpty(svgDirectory) || string.IsNullOrEmpty(svgOutputFile) || !Directory.Exists(svgDirectory))
+                {
+                    Console.WriteLine("ERROR: --svg needs an existing directory and --svg-out the XAML file to write.");
+                    ShowHelp(optionSet);
+                    return -1;
+                }
+
+                Console.WriteLine("Converting SVG files in " + svgDirectory);
+                try
+                {
+                    int count = SvgXamlWriter.WriteResourceDictionary(svgDirectory, svgOutputFile, Console.Out);
+                    Console.WriteLine("Wrote " + count + " images to " + svgOutputFile);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex);
+                    return -2;
+                }
+
+                // only the SVG conversion was asked for
+                if (string.IsNullOrEmpty(inputDirectory))
+                {
+                    return 0;
+                }
             }
 
             if (string.IsNullOrEmpty(inputDirectory))
@@ -122,14 +155,8 @@ namespace ekUiGen
 
             if (!string.IsNullOrEmpty(buildDir))
             {
-                Console.WriteLine("Loading of additional assemblies...");
-                //var targetDir = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
-                //CopyDirectory(buildDir, targetDir, true);
-
-                foreach (var dll in Directory.EnumerateFiles(buildDir, "*.dll", SearchOption.AllDirectories))
-                {
-                   var assembly = Assembly.LoadFrom(dll);
-                }
+                Console.WriteLine("Copy of additional assemblies...");                
+                CopyDirectory(buildDir, Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), true);
             }
 
             string header = string.Empty;
@@ -218,7 +245,7 @@ namespace ekUiGen
             UserInterfaceGenerator generator = new UserInterfaceGenerator();
             string generatedCode = string.Empty;
             try
-            {                                
+            {
                 generatedCode = generator.GenerateCode(xamlFile, xaml, renderMode, desiredNamespace, header);
             }
             catch (Exception ex)
@@ -234,7 +261,7 @@ namespace ekUiGen
                     Directory.CreateDirectory(directory);
                 }
 
-                using (StreamWriter outfile = new StreamWriter(outputFile))
+                using (StreamWriter outfile = new StreamWriter(outputFile, false, new UTF8Encoding(true)))
                 {
                     outfile.Write(generatedCode);
                 }

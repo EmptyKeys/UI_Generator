@@ -62,6 +62,9 @@ namespace EmptyKeys.UserInterface.Generator
             IGeneratorType presenter = new ContentPresenterGeneratorType();
             Generators.Add(presenter.XamlType, presenter);
 
+            IGeneratorType itemsPresenter = new ItemsPresenterGeneratorType();
+            Generators.Add(itemsPresenter.XamlType, itemsPresenter);
+
             IGeneratorType toggle = new ToggleButtonGeneratorType();
             Generators.Add(toggle.XamlType, toggle);
 
@@ -149,6 +152,9 @@ namespace EmptyKeys.UserInterface.Generator
             IGeneratorType thumb = new ThumbGeneratorType();
             Generators.Add(thumb.XamlType, thumb);
 
+            IGeneratorType tickBar = new TickBarGeneratorType();
+            Generators.Add(tickBar.XamlType, tickBar);
+
             IGeneratorType slider = new SliderGeneratorType();
             Generators.Add(slider.XamlType, slider);
 
@@ -185,6 +191,12 @@ namespace EmptyKeys.UserInterface.Generator
             IGeneratorType line = new LineGeneratorType();
             Generators.Add(line.XamlType, line);
 
+            IGeneratorType polygon = new PolygonGeneratorType();
+            Generators.Add(polygon.XamlType, polygon);
+
+            IGeneratorType polyline = new PolylineGeneratorType();
+            Generators.Add(polyline.XamlType, polyline);
+
             IGeneratorType treeView = new TreeViewGeneratorType();
             Generators.Add(treeView.XamlType, treeView);
 
@@ -193,6 +205,15 @@ namespace EmptyKeys.UserInterface.Generator
 
             IGeneratorType treeViewItem = new TreeViewItemGeneratorType();
             Generators.Add(treeViewItem.XamlType, treeViewItem);
+
+            IGeneratorType menuItem = new MenuItemGeneratorType();
+            Generators.Add(menuItem.XamlType, menuItem);
+
+            IGeneratorType contextMenu = new ContextMenuGeneratorType();
+            Generators.Add(contextMenu.XamlType, contextMenu);
+
+            IGeneratorType separator = new SeparatorGeneratorType();
+            Generators.Add(separator.XamlType, separator);
 
             IGeneratorType wrapPanel = new WrapPanelGeneratorType();
             Generators.Add(wrapPanel.XamlType, wrapPanel);
@@ -220,6 +241,18 @@ namespace EmptyKeys.UserInterface.Generator
 
             IGeneratorType imageButton = new ImageButtonGeneratorType();
             Generators.Add(imageButton.XamlType, imageButton);
+
+            IGeneratorType slotBar = new SlotBarGeneratorType();
+            Generators.Add(slotBar.XamlType, slotBar);
+
+            IGeneratorType inputGestureGlyph = new InputGestureGlyphGeneratorType();
+            Generators.Add(inputGestureGlyph.XamlType, inputGestureGlyph);
+
+            IGeneratorType hintBar = new HintBarGeneratorType();
+            Generators.Add(hintBar.XamlType, hintBar);
+
+            IGeneratorType compositionCandidates = new CompositionCandidatesGeneratorType();
+            Generators.Add(compositionCandidates.XamlType, compositionCandidates);
 
             IGeneratorType uniGrid = new UniformGridGeneratorType();
             Generators.Add(uniGrid.XamlType, uniGrid);
@@ -294,9 +327,7 @@ namespace EmptyKeys.UserInterface.Generator
                     FrameworkElement elem = source as FrameworkElement;
                     if (elem != null)
                     {
-                        CodeComHelper.GenerateBindings(method, parent, elem, elem.Name);
-                        CodeComHelper.GenerateResourceReferences(method, parent, elem);
-
+                        // the resources first: a binding reads a resource it uses (StringFormat) from the element up
                         if (!customUserControl && (elem.Resources.Count != 0 || elem.Resources.MergedDictionaries.Count != 0))
                         {
                             ResourceDictionaryGenerator resourcesGenerator = new ResourceDictionaryGenerator();
@@ -311,6 +342,9 @@ namespace EmptyKeys.UserInterface.Generator
 
                             method.Statements.Add(new CodeMethodInvokeExpression(null, resourcesMethod.Name, parent));
                         }
+
+                        CodeComHelper.GenerateBindings(method, parent, elem, elem.Name);
+                        CodeComHelper.GenerateResourceReferences(method, parent, elem);
                     }
 
                     IEnumerable children = generator.GetChildren(xamlSource);

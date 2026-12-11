@@ -41,16 +41,7 @@ namespace EmptyKeys.UserInterface.Generator.Values
             CodeExpression valueExpression = null;
             if (value != null)
             {
-                FontWeight fontWeight = (FontWeight)value;
-                CodeTypeReferenceExpression typeReference = new CodeTypeReferenceExpression("FontStyle");
-                if (fontWeight == FontWeights.Normal)
-                {
-                    valueExpression = new CodeFieldReferenceExpression(typeReference, "Regular");
-                }
-                else
-                {
-                    valueExpression = new CodeFieldReferenceExpression(typeReference, fontWeight.ToString());
-                }
+                valueExpression = CodeComHelper.GenerateFontWeightExpression((FontWeight)value);
             }
 
             return valueExpression;

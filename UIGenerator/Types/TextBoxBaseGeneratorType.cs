@@ -50,6 +50,8 @@ namespace EmptyKeys.UserInterface.Generator.Types
             CodeComHelper.GenerateFieldDoubleToFloat(initMethod, fieldReference, source, TextBoxBase.SelectionOpacityProperty);
             CodeComHelper.GenerateField<bool>(initMethod, fieldReference, source, TextBoxBase.IsUndoEnabledProperty);
             CodeComHelper.GenerateField<int>(initMethod, fieldReference, source, TextBoxBase.UndoLimitProperty);
+            CodeComHelper.GenerateField<bool>(initMethod, fieldReference, source, TextBoxBase.AcceptsReturnProperty);
+            CodeComHelper.GenerateField<bool>(initMethod, fieldReference, source, TextBoxBase.AcceptsTabProperty);
 
             return fieldReference;
         }

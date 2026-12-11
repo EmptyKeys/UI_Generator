@@ -42,6 +42,7 @@ namespace EmptyKeys.UserInterface.Generator.Types
 
             ProgressBar bar = source as ProgressBar;
             CodeComHelper.GenerateEnumField<Orientation>(initMethod, fieldReference, bar, ProgressBar.OrientationProperty);
+            CodeComHelper.GenerateField<bool>(initMethod, fieldReference, bar, ProgressBar.IsIndeterminateProperty);
 
             return fieldReference;
         } 

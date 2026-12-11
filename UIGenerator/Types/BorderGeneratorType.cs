@@ -56,6 +56,7 @@ namespace EmptyKeys.UserInterface.Generator.Types
             CodeComHelper.GenerateBrushField(initMethod, fieldReference, source, Border.BorderBrushProperty);
             CodeComHelper.GenerateThicknessField(initMethod, fieldReference, source, Border.BorderThicknessProperty);
             CodeComHelper.GenerateThicknessField(initMethod, fieldReference, source, Border.PaddingProperty);
+            CodeComHelper.GenerateCornerRadiusField(initMethod, fieldReference, source, Border.CornerRadiusProperty);
 
             return fieldReference;
         }

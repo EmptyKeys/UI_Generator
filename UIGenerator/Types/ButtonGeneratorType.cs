@@ -40,10 +40,10 @@ namespace EmptyKeys.UserInterface.Generator.Types
             ButtonBase buttonBase = source as ButtonBase;
 
             RoutedCommand command = buttonBase.Command as RoutedCommand;
-            if (command != null && !string.IsNullOrEmpty(command.Name) && command.OwnerType != null)
-            {                
-                initMethod.Statements.Add(new CodeAssignStatement(new CodeFieldReferenceExpression(fieldReference, "Command"), 
-                    new CodeFieldReferenceExpression(new CodeTypeReferenceExpression(command.OwnerType.Name), command.Name + "Command")));
+            CodeExpression commandExpression = CodeComHelper.GetStaticCommandExpression(command);
+            if (commandExpression != null)
+            {
+                initMethod.Statements.Add(new CodeAssignStatement(new CodeFieldReferenceExpression(fieldReference, "Command"), commandExpression));
             }
 
             CodeComHelper.GenerateField<object>(initMethod, fieldReference, source, ButtonBase.CommandParameterProperty);

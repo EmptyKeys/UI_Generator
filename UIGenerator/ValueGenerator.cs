@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using EmptyKeys.UserInterface.Generator.Values;
 using EmptyKeys.UserInterface.Generator.Values.Effects;
 
@@ -80,6 +81,9 @@ namespace EmptyKeys.UserInterface.Generator
             brushValue = new BrushGeneratorValue<LinearGradientBrush>();
             Generators.Add(brushValue.ValueType, brushValue);
 
+            brushValue = new BrushGeneratorValue<RadialGradientBrush>();
+            Generators.Add(brushValue.ValueType, brushValue);
+
             brushValue = new BrushGeneratorValue<ImageBrush>();
             Generators.Add(brushValue.ValueType, brushValue);
 
@@ -104,8 +108,17 @@ namespace EmptyKeys.UserInterface.Generator
             IGeneratorValue sound = new SoundSourceGeneratorValue();
             Generators.Add(sound.ValueType, sound);
 
+            IGeneratorValue inputMap = new InputMapGeneratorValue();
+            Generators.Add(inputMap.ValueType, inputMap);
+
             IGeneratorValue thickness = new ThicknessGeneratorValue();
             Generators.Add(thickness.ValueType, thickness);
+
+            IGeneratorValue cornerRadius = new CornerRadiusGeneratorValue();
+            Generators.Add(cornerRadius.ValueType, cornerRadius);
+
+            IGeneratorValue point = new PointGeneratorValue();
+            Generators.Add(point.ValueType, point);
 
             IGeneratorValue doubleAnim = new DoubleAnimationGeneratorValue();
             Generators.Add(doubleAnim.ValueType, doubleAnim);
@@ -113,8 +126,23 @@ namespace EmptyKeys.UserInterface.Generator
             IGeneratorValue brushAnim = new SolidColorBrushAnimGeneratorValue();
             Generators.Add(brushAnim.ValueType, brushAnim);
 
+            IGeneratorValue colorAnim = new ColorAnimationGeneratorValue();
+            Generators.Add(colorAnim.ValueType, colorAnim);
+
             IGeneratorValue thicknessAnim = new ThicknessAnimationGeneratorValue();
             Generators.Add(thicknessAnim.ValueType, thicknessAnim);
+
+            IGeneratorValue pointAnim = new PointAnimationGeneratorValue();
+            Generators.Add(pointAnim.ValueType, pointAnim);
+
+            foreach (Type keyFrameAnimationType in new[] { typeof(DoubleAnimationUsingKeyFrames), typeof(ColorAnimationUsingKeyFrames), typeof(ObjectAnimationUsingKeyFrames) })
+            {
+                IGeneratorValue keyFrameAnim = new KeyFrameAnimationGeneratorValue(keyFrameAnimationType);
+                Generators.Add(keyFrameAnim.ValueType, keyFrameAnim);
+            }
+
+            IGeneratorValue storyboard = new StoryboardGeneratorValue();
+            Generators.Add(storyboard.ValueType, storyboard);
 
             IGeneratorValue rectangle = new RectangleGeometryGeneratorValue();
             Generators.Add(rectangle.ValueType, rectangle);
@@ -124,6 +152,21 @@ namespace EmptyKeys.UserInterface.Generator
 
             IGeneratorValue line = new LineGeometryGeneratorValue();
             Generators.Add(line.ValueType, line);
+
+            IGeneratorValue drawingImage = new DrawingImageGeneratorValue();
+            Generators.Add(drawingImage.ValueType, drawingImage);
+
+            IGeneratorValue geometryGroup = new GeometryGroupGeneratorValue();
+            Generators.Add(geometryGroup.ValueType, geometryGroup);
+
+            IGeneratorValue combinedGeometry = new CombinedGeometryGeneratorValue();
+            Generators.Add(combinedGeometry.ValueType, combinedGeometry);
+
+            foreach (Type pathType in new[] { typeof(StreamGeometry), typeof(PathGeometry) })
+            {
+                IGeneratorValue path = new PathGeometryGeneratorValue(pathType);
+                Generators.Add(path.ValueType, path);
+            }
 
             IGeneratorValue color = new ColorGeneratorValue();
             Generators.Add(color.ValueType, color);
@@ -139,6 +182,12 @@ namespace EmptyKeys.UserInterface.Generator
 
             IGeneratorValue customEffect = new CustomEffectGeneratorValue();
             Generators.Add(customEffect.ValueType, customEffect);
+
+            foreach (Type transformType in new[] { typeof(TranslateTransform), typeof(ScaleTransform), typeof(RotateTransform), typeof(SkewTransform), typeof(MatrixTransform), typeof(TransformGroup) })
+            {
+                IGeneratorValue transform = new TransformGeneratorValue(transformType);
+                Generators.Add(transform.ValueType, transform);
+            }
         }
 
         /// <summary>
@@ -172,6 +221,41 @@ namespace EmptyKeys.UserInterface.Generator
             else if (valueType.BaseType.Name.Contains("ViewModelLocatorBase"))
             {
                 valueExpression = new CodeObjectCreateExpression(valueType);
+            }
+            else if (value is System.Windows.Controls.ContextMenu)
+            {
+                // a context menu setter value: a menu resource of the file is looked up (one menu, shared by the
+                // elements that use it), a menu written in the setter is built here
+                object resourceKey = CodeComHelper.FindResourceKey(value);
+                if (resourceKey != null)
+                {
+                    valueExpression = new CodeObjectCreateExpression("ResourceReferenceExpression", CodeComHelper.GetResourceKeyExpression(resourceKey));
+                }
+                else
+                {
+                    TypeGenerator typeGenerator = new TypeGenerator();
+                    valueExpression = typeGenerator.ProcessGenerators(value, parentClass, method, false);
+                }
+            }
+            else if (value is System.Windows.Data.IValueConverter || value is System.Windows.Data.IMultiValueConverter)
+            {
+                // a converter resource, the bindings that use it get their own instance (CodeComHelper.GenerateBinding, GenerateMultiBinding)
+                valueExpression = CodeComHelper.GenerateConverterInstance(method, value, baseName);
+            }
+            else if (value is System.Windows.Controls.DataTemplateSelector)
+            {
+                // a template selector resource, created again at every use like a converter
+                valueExpression = CodeComHelper.GenerateTemplateSelectorInstance(parentClass, method, value, baseName);
+            }
+            else if (value is System.Windows.Data.Binding)
+            {
+                // a setter value (a trigger setter): the library copies the binding for every element the setter applies to
+                valueExpression = CodeComHelper.GenerateBinding(method, (System.Windows.Data.Binding)value, baseName + "_b", EmptyKeys.UserInterface.Designer.GeneratedBindingsMode.Generated);
+            }
+            else if (value is System.Windows.Data.MultiBinding)
+            {
+                // a setter value: the library copies the MultiBinding and its bindings for every element
+                valueExpression = CodeComHelper.GenerateMultiBinding(method, (System.Windows.Data.MultiBinding)value, baseName + "_mb", EmptyKeys.UserInterface.Designer.GeneratedBindingsMode.Generated);
             }
             else
             {

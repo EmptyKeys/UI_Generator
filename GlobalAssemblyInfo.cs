@@ -8,7 +8,7 @@ using System.Resources;
 #endif
 
 [assembly: AssemblyCompany("Empty Keys")]
-[assembly: AssemblyCopyright("Copyright © 2016-2025 Empty Keys, Filip Dušek")]
+[assembly: AssemblyCopyright("Copyright © 2026 Empty Keys, Filip Dušek")]
 [assembly: AssemblyTrademark("Empty Keys ™")]
 
 [assembly: NeutralResourcesLanguage("en")]

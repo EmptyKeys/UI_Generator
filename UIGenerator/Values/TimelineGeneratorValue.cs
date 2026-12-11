@@ -57,6 +57,10 @@ namespace EmptyKeys.UserInterface.Generator.Values
                 // TODO check this later, all double values in WPF are float in EK UI, so that's why this is needed
                 timelineTypeName = "FloatAnimation";
             }
+            else if (timelineTypeName == "DoubleAnimationUsingKeyFrames")
+            {
+                timelineTypeName = "FloatAnimationUsingKeyFrames";
+            }
 
             var timelineVar = new CodeVariableDeclarationStatement(timelineTypeName, baseName, new CodeObjectCreateExpression(timelineTypeName));
             method.Statements.Add(timelineVar);
@@ -66,17 +70,30 @@ namespace EmptyKeys.UserInterface.Generator.Values
             var nameAssign = new CodeAssignStatement(new CodeFieldReferenceExpression(timelineVarRef, "Name"), new CodePrimitiveExpression(baseName));
             method.Statements.Add(nameAssign);
 
+            GenerateTiming(method, timelineVarRef, timeline);
+            return timelineVarRef;
+        }
+
+        /// <summary>
+        /// Generates the timing of an animation or storyboard: AutoReverse, BeginTime, Duration, RepeatBehavior and
+        /// FillBehavior, each one when it is not the default.
+        /// </summary>
+        /// <param name="method">The method.</param>
+        /// <param name="timelineVarRef">The timeline or storyboard variable.</param>
+        /// <param name="timeline">The timeline.</param>
+        public static void GenerateTiming(CodeMemberMethod method, CodeExpression timelineVarRef, Timeline timeline)
+        {
             CodeComHelper.GenerateField<bool>(method, timelineVarRef, timeline, Timeline.AutoReverseProperty);
+            GenerateBeginTime(method, timelineVarRef, timeline);
 
-            if (timeline.Duration != Duration.Automatic)
+            if (timeline.Duration == Duration.Forever)
             {
-                if (timeline.Duration == Duration.Forever)
-                {
-                    CodeSnippetStatement error = new CodeSnippetStatement("#error Duration can not be Duration.Forever value");
-                    method.Statements.Add(error);
-                    return null;
-                }
-
+                var durationAssign = new CodeAssignStatement(new CodeFieldReferenceExpression(timelineVarRef, "Duration"),
+                    new CodeFieldReferenceExpression(new CodeTypeReferenceExpression("Duration"), "Forever"));
+                method.Statements.Add(durationAssign);
+            }
+            else if (timeline.Duration != Duration.Automatic)
+            {
                 var durationTimeSpan = new CodeObjectCreateExpression("TimeSpan",
                     new CodePrimitiveExpression(timeline.Duration.TimeSpan.Days),
                     new CodePrimitiveExpression(timeline.Duration.TimeSpan.Hours),
@@ -115,8 +132,34 @@ namespace EmptyKeys.UserInterface.Generator.Values
                 method.Statements.Add(repeatAssign);
             }
 
+            if (timeline.FillBehavior != FillBehavior.HoldEnd)
+            {
+                CodeComHelper.GenerateEnumField(method, timelineVarRef, "FillBehavior", "FillBehavior", timeline.FillBehavior.ToString());
+            }
+        }
 
-            return timelineVarRef;
+        /// <summary>
+        /// Generates the BeginTime of a timeline or storyboard when it is set (null too, it never begins).
+        /// </summary>
+        /// <param name="method">The method.</param>
+        /// <param name="target">The timeline or storyboard variable.</param>
+        /// <param name="timeline">The timeline.</param>
+        public static void GenerateBeginTime(CodeMemberMethod method, CodeExpression target, Timeline timeline)
+        {
+            if (timeline.ReadLocalValue(Timeline.BeginTimeProperty) == DependencyProperty.UnsetValue)
+            {
+                return;
+            }
+
+            TimeSpan? beginTime = timeline.BeginTime;
+            CodeExpression value = new CodePrimitiveExpression(null);
+            if (beginTime.HasValue)
+            {
+                value = new CodeMethodInvokeExpression(new CodeTypeReferenceExpression("TimeSpan"), "FromMilliseconds",
+                    new CodePrimitiveExpression(beginTime.Value.TotalMilliseconds));
+            }
+
+            method.Statements.Add(new CodeAssignStatement(new CodeFieldReferenceExpression(target, "BeginTime"), value));
         }
     }
 }

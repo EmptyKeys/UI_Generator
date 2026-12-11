@@ -73,6 +73,7 @@ namespace EmptyKeys.UserInterface.Generator.Types.Controls.Primitives
             Popup popup = source as Popup;
 
             CodeComHelper.GenerateField<bool>(method, fieldReference, source, Popup.IsOpenProperty);
+            CodeComHelper.GenerateField<bool>(method, fieldReference, source, Popup.StaysOpenProperty);
             CodeComHelper.GenerateEnumField<PlacementMode>(method, fieldReference, source, Popup.PlacementProperty);
             CodeComHelper.GenerateFieldDoubleToFloat(method, fieldReference, source, Popup.VerticalOffsetProperty);
             CodeComHelper.GenerateFieldDoubleToFloat(method, fieldReference, source, Popup.HorizontalOffsetProperty);

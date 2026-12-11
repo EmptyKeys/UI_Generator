@@ -42,6 +42,7 @@ namespace EmptyKeys.UserInterface.Generator.Types.Controls
 
             TreeViewItem item = source as TreeViewItem;
             CodeComHelper.GenerateField<bool>(method, fieldReference, item, TreeViewItem.IsSelectedProperty);
+            CodeComHelper.GenerateField<bool>(method, fieldReference, item, TreeViewItem.IsExpandedProperty);
 
             return fieldReference;
         }

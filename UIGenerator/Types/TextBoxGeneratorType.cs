@@ -44,6 +44,9 @@ namespace EmptyKeys.UserInterface.Generator.Types
             TextBox textBox = source as TextBox;
             CodeComHelper.GenerateField<string>(initMethod, fieldReference, source, TextBox.TextProperty);
             CodeComHelper.GenerateField<int>(initMethod, fieldReference, source, TextBox.MaxLengthProperty);
+            CodeComHelper.GenerateEnumField<TextWrapping>(initMethod, fieldReference, source, TextBox.TextWrappingProperty);
+            CodeComHelper.GenerateField<int>(initMethod, fieldReference, source, TextBox.MinLinesProperty);
+            CodeComHelper.GenerateField<int>(initMethod, fieldReference, source, TextBox.MaxLinesProperty);
 
             return fieldReference;
         }

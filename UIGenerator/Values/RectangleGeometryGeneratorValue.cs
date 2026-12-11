@@ -50,6 +50,7 @@ namespace EmptyKeys.UserInterface.Generator.Values
                 CodeComHelper.GenerateFieldDoubleToFloat(method, valueExpression, rect, RectangleGeometry.RadiusXProperty);
                 CodeComHelper.GenerateFieldDoubleToFloat(method, valueExpression, rect, RectangleGeometry.RadiusYProperty);
                 CodeComHelper.GenerateRectangleField(method, valueExpression, rect, RectangleGeometry.RectProperty);                
+                GeometryGeneratorHelper.GenerateTransform(parentClass, method, valueExpression, (Geometry)value, baseName, dictionary);
             }
 
             return valueExpression;

@@ -48,6 +48,7 @@ namespace EmptyKeys.UserInterface.Generator.Types
             CodeComHelper.GenerateField<bool>(initMethod, fieldReference, source, DataGrid.EnableRowVirtualizationProperty);
             CodeComHelper.GenerateEnumField<ScrollBarVisibility>(initMethod, fieldReference, source, DataGrid.HorizontalScrollBarVisibilityProperty);
             CodeComHelper.GenerateEnumField<ScrollBarVisibility>(initMethod, fieldReference, source, DataGrid.VerticalScrollBarVisibilityProperty);
+            CodeComHelper.GenerateTemplateStyleField(classType, initMethod, fieldReference, source, DataGrid.RowStyleProperty, grid.Name + "_rs");
 
             if (grid.Columns.Count > 0)
             {

@@ -44,6 +44,19 @@ namespace EmptyKeys.UserInterface.Generator.Types.Shapes
             CodeComHelper.GenerateBrushField(method, fieldReference, source, Shape.FillProperty);
             CodeComHelper.GenerateBrushField(method, fieldReference, source, Shape.StrokeProperty);
             CodeComHelper.GenerateFieldDoubleToFloat(method, fieldReference, source, Shape.StrokeThicknessProperty);
+            CodeComHelper.GenerateEnumField<PenLineJoin>(method, fieldReference, source, Shape.StrokeLineJoinProperty);
+            CodeComHelper.GenerateFieldDoubleToFloat(method, fieldReference, source, Shape.StrokeMiterLimitProperty);
+            CodeComHelper.GenerateEnumField<PenLineCap>(method, fieldReference, source, Shape.StrokeStartLineCapProperty);
+            CodeComHelper.GenerateEnumField<PenLineCap>(method, fieldReference, source, Shape.StrokeEndLineCapProperty);
+            CodeComHelper.GenerateEnumField<PenLineCap>(method, fieldReference, source, Shape.StrokeDashCapProperty);
+            CodeComHelper.GenerateFieldDoubleToFloat(method, fieldReference, source, Shape.StrokeDashOffsetProperty);
+            if (CodeComHelper.IsValidForFieldGenerator(source.ReadLocalValue(Shape.StrokeDashArrayProperty)) && shape.StrokeDashArray != null && shape.StrokeDashArray.Count > 0)
+            {
+                CodeExpression[] dashes = shape.StrokeDashArray.Select(d => (CodeExpression)new CodePrimitiveExpression((float)d)).ToArray();
+                method.Statements.Add(new CodeAssignStatement(new CodeFieldReferenceExpression(fieldReference, "StrokeDashArray"),
+                    new CodeObjectCreateExpression("FloatCollection", new CodeArrayCreateExpression("System.Single", dashes))));
+            }
+
 
             return fieldReference;
         }

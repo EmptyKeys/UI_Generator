@@ -100,6 +100,7 @@ namespace EmptyKeys.UserInterface.Generator.Types
             CodeComHelper.GenerateField<object>(method, fieldReference, source, FrameworkElement.TagProperty);
             CodeComHelper.GenerateField<bool>(method, fieldReference, source, FrameworkElement.IsEnabledProperty);
             CodeComHelper.GenerateField<bool>(method, fieldReference, source, FrameworkElement.IsHitTestVisibleProperty);
+            CodeComHelper.GenerateField<bool>(method, fieldReference, source, UIElement.ClipToBoundsProperty);
             CodeComHelper.GenerateField<bool>(method, fieldReference, source, FrameworkElement.SnapsToDevicePixelsProperty);
             CodeComHelper.GenerateField<bool>(method, fieldReference, source, FrameworkElement.UseLayoutRoundingProperty);
             CodeComHelper.GenerateField<bool>(method, fieldReference, source, UIElement.FocusableProperty);
@@ -109,8 +110,11 @@ namespace EmptyKeys.UserInterface.Generator.Types
             CodeComHelper.GenerateEnumField<VerticalAlignment>(method, fieldReference, source, FrameworkElement.VerticalAlignmentProperty);
             CodeComHelper.GenerateTemplateStyleField(classType, method, fieldReference, source, FrameworkElement.StyleProperty);
             CodeComHelper.GenerateToolTipField(classType, method, fieldReference, source, FrameworkElement.ToolTipProperty);
+            CodeComHelper.GenerateContextMenuField(classType, method, fieldReference, source, FrameworkElement.ContextMenuProperty);
             CodeComHelper.GenerateFieldDoubleToFloat(method, fieldReference, source, FrameworkElement.OpacityProperty);
             CodeComHelper.GenerateTemplateStyleField(classType, method, fieldReference, source, UIElement.EffectProperty);
+            CodeComHelper.GenerateTemplateStyleField(classType, method, fieldReference, source, UIElement.RenderTransformProperty);
+            CodeComHelper.GeneratePointField(method, fieldReference, source, UIElement.RenderTransformOriginProperty);
 
             if (element.Cursor != null)
             {
@@ -322,8 +326,29 @@ namespace EmptyKeys.UserInterface.Generator.Types
                 if (bindingVar != null)
                 {
                     DependencyObject depObject = element.InputBindings[i] as DependencyObject;
+
+                    // a static command by its member ("ApplicationCommands.NotACommand"), a bound command by its binding
+                    CodeExpression commandExpression = CodeComHelper.GetStaticCommandExpression(element.InputBindings[i].Command as RoutedCommand);
+                    if (commandExpression != null)
+                    {
+                        method.Statements.Add(new CodeAssignStatement(new CodeFieldReferenceExpression(bindingVarRef, "Command"), commandExpression));
+                    }
+
                     CodeComHelper.GenerateField<object>(method, bindingVarRef, depObject, InputBinding.CommandParameterProperty);
+
+                    // the label and the place in a hint bar: eki:InputHint.Text and Order of a key or mouse binding, HintText
+                    // and HintOrder of a gamepad binding (their bindings and resource references are generated with the
+                    // others)
+                    GenerateBindingValue(method, bindingVarRef, depObject, gamepadBinding != null ? GamepadBinding.HintTextProperty : InputHint.TextProperty, "HintText");
+                    GenerateBindingValue(method, bindingVarRef, depObject, gamepadBinding != null ? GamepadBinding.HintOrderProperty : InputHint.OrderProperty, "HintOrder");
+
+                    // when the command runs: eki:InputBindingOptions.ActivateOn, HoldTime and IsRepeatEnabled of a key or
+                    // mouse binding, the properties of a gamepad binding
+                    GenerateBindingValue(method, bindingVarRef, depObject, gamepadBinding != null ? GamepadBinding.ActivateOnProperty : InputBindingOptions.ActivateOnProperty, "ActivateOn");
+                    GenerateBindingValue(method, bindingVarRef, depObject, gamepadBinding != null ? GamepadBinding.HoldTimeProperty : InputBindingOptions.HoldTimeProperty, "HoldTime");
+                    GenerateBindingValue(method, bindingVarRef, depObject, gamepadBinding != null ? GamepadBinding.IsRepeatEnabledProperty : InputBindingOptions.IsRepeatEnabledProperty, "IsRepeatEnabled");
                     CodeComHelper.GenerateBindings(method, bindingVarRef, depObject, bindingVarName, fieldReference, false);
+                    CodeComHelper.GenerateResourceReferences(method, bindingVarRef, depObject);
 
                     method.Statements.Add(new CodeMethodInvokeExpression(
                         new CodeVariableReferenceExpression(element.Name), "InputBindings.Add", new CodeVariableReferenceExpression(bindingVarName)));
@@ -335,17 +360,48 @@ namespace EmptyKeys.UserInterface.Generator.Types
             }
         }
 
+        private static void GenerateBindingValue(CodeMemberMethod method, CodeExpression target, DependencyObject source, DependencyProperty property, string fieldName)
+        {
+            object value = source.ReadLocalValue(property);
+            if (value == DependencyProperty.UnsetValue || value is Expression || value is BindingBase)
+            {
+                return;
+            }
+
+            value = source.GetValue(property);
+            if (value is Enum)
+            {
+                // the library enum of the same name (InputActivation)
+                method.Statements.Add(new CodeAssignStatement(new CodeFieldReferenceExpression(target, fieldName),
+                    new CodeFieldReferenceExpression(new CodeTypeReferenceExpression(value.GetType().Name), value.ToString())));
+                return;
+            }
+
+            CodeComHelper.GenerateFieldNonGeneric(method, target, fieldName, value);
+        }
+
         private static void GenerateTriggers(CodeTypeDeclaration parentClass, CodeMemberMethod method, FrameworkElement element, string typeName, CodeExpression fieldReference, string parentName)
         {
-            for (int i = 0; i < element.Triggers.Count; i++)
+            HashSet<string> outerNames = CodeComHelper.EnterBeginStoryboardScope(element.Triggers);
+            FrameworkElement outerScope = CodeComHelper.StoryboardTargetScope;
+            CodeComHelper.StoryboardTargetScope = element;
+            try
             {
-                System.Windows.EventTrigger trigger = element.Triggers[i] as System.Windows.EventTrigger;
-                if (trigger == null)
+                for (int i = 0; i < element.Triggers.Count; i++)
                 {
-                    continue;
-                }
+                    System.Windows.EventTrigger trigger = element.Triggers[i] as System.Windows.EventTrigger;
+                    if (trigger == null)
+                    {
+                        continue;
+                    }
 
-                CodeComHelper.GenerateEventTrigger(parentClass, method, typeName, fieldReference, parentName, i, trigger);
+                    CodeComHelper.GenerateEventTrigger(parentClass, method, typeName, fieldReference, parentName, i, trigger);
+                }
+            }
+            finally
+            {
+                CodeComHelper.StoryboardTargetScope = outerScope;
+                CodeComHelper.ExitBeginStoryboardScope(outerNames);
             }
         }
 

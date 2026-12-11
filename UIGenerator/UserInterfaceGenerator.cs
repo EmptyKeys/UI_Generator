@@ -121,32 +121,41 @@ namespace EmptyKeys.UserInterface.Generator
             }
 
             CodeMemberMethod initMethod = null;
-            if (source is UIRoot)
+            CodeComHelper.ResourceScopeRoot = source;
+            try
             {
-                initMethod = CreateUIRootClass(ns, classType, renderMode);
-                generator.ProcessGenerators(source, classType, initMethod, true);
-            }
-            else if (source is UserControl)
-            {
-                initMethod = CreateUserControlClass(ns, classType);
-                generator.ProcessGenerators(source, classType, initMethod, true);
-            }
-            else if (source is ResourceDictionary)
-            {
-                initMethod = CreateDictionaryClass(ns, classType);
-
-                ResourceDictionary dictionary = source as ResourceDictionary;
-                if (dictionary != null)
+                if (source is UIRoot)
                 {
-                    ResourceDictionaryGenerator resourcesGenerator = new ResourceDictionaryGenerator();
-                    resourcesGenerator.Generate(dictionary, classType, initMethod, new CodeThisReferenceExpression(), string.Empty);
+                    initMethod = CreateUIRootClass(ns, classType, renderMode);
+                    generator.ProcessGenerators(source, classType, initMethod, true);
+                }
+                else if (source is UserControl)
+                {
+                    initMethod = CreateUserControlClass(ns, classType);
+                    generator.ProcessGenerators(source, classType, initMethod, true);
+                }
+                else if (source is ResourceDictionary)
+                {
+                    initMethod = CreateDictionaryClass(ns, classType);
+
+                    ResourceDictionary dictionary = source as ResourceDictionary;
+                    if (dictionary != null)
+                    {
+                        ResourceDictionaryGenerator resourcesGenerator = new ResourceDictionaryGenerator();
+                        resourcesGenerator.Generate(dictionary, classType, initMethod, new CodeThisReferenceExpression(), string.Empty);
+                    }
+                }
+                else
+                {
+                    string errorText = "#error This type is not supported - " + source.GetType();
+                    Console.WriteLine(errorText);
+                    return errorText;
                 }
             }
-            else
+            finally
             {
-                string errorText = "#error This type is not supported - " + source.GetType();
-                Console.WriteLine(errorText);
-                return errorText;
+                // the parsed tree is not kept, and no other file finds its resources
+                CodeComHelper.ResourceScopeRoot = null;
             }
 
             ImageAssets.Instance.GenerateManagerCode(initMethod);
@@ -190,7 +199,8 @@ namespace EmptyKeys.UserInterface.Generator
 
         private string RemoveClass(string inputFileContent)
         {
-            XmlDocument xml = new XmlDocument();
+            // the white space stays for the XAML parser: a space between two runs of a TextBlock is a run of its own
+            XmlDocument xml = new XmlDocument { PreserveWhitespace = true };
             xml.LoadXml(inputFileContent);
 
             if (xml.DocumentElement.Attributes["x:Class"] != null)

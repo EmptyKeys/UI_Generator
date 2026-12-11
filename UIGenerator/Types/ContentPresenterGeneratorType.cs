@@ -81,6 +81,7 @@ namespace EmptyKeys.UserInterface.Generator.Types
                      
             CodeComHelper.GenerateField<string>(initMethod, fieldReference, presenter, ContentPresenter.ContentStringFormatProperty);
             CodeComHelper.GenerateTemplateStyleField(classType, initMethod, fieldReference, source, ContentPresenter.ContentTemplateProperty);
+            CodeComHelper.GenerateTemplateStyleField(classType, initMethod, fieldReference, source, ContentPresenter.ContentTemplateSelectorProperty, presenter.Name + "_cts");
 
             return fieldReference;
         }

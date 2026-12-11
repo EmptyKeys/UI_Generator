@@ -39,7 +39,15 @@ namespace EmptyKeys.UserInterface.Generator.Types.Shapes
 
             Path path = source as Path;
 
-            if (CodeComHelper.IsValidForFieldGenerator(source.ReadLocalValue(Path.DataProperty)))
+            // a geometry from a resource of the file is the shared resource, looked up from the element
+            object key = path.Data != null ? CodeComHelper.FindResourceKey(path.Data) : null;
+            if (key != null && CodeComHelper.IsValidForFieldGenerator(source.ReadLocalValue(Path.DataProperty)))
+            {
+                method.Statements.Add(new CodeMethodInvokeExpression(fieldReference, "SetResourceReference",
+                    new CodeFieldReferenceExpression(new CodeTypeReferenceExpression("Path"), "DataProperty"),
+                    CodeComHelper.GetResourceKeyExpression(key)));
+            }
+            else if (CodeComHelper.IsValidForFieldGenerator(source.ReadLocalValue(Path.DataProperty)))
             {
                 CodeExpression dataValueExpression = CodeComHelper.GetValueExpression(classType, method, path.Data, path.Name + "_G");
                 method.Statements.Add(

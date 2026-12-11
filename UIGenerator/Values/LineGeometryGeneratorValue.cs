@@ -49,6 +49,7 @@ namespace EmptyKeys.UserInterface.Generator.Values
                 LineGeometry line = value as LineGeometry;
                 CodeComHelper.GeneratePointField(method, valueExpression, line, LineGeometry.StartPointProperty);
                 CodeComHelper.GeneratePointField(method, valueExpression, line, LineGeometry.EndPointProperty);
+                GeometryGeneratorHelper.GenerateTransform(parentClass, method, valueExpression, (Geometry)value, baseName, dictionary);
             }
 
             return valueExpression;

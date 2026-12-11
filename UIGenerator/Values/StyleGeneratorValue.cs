@@ -120,6 +120,13 @@ namespace EmptyKeys.UserInterface.Generator.Values
 
             CodeComHelper.GenerateTriggers(parentClass, method, variableName, targetType, style.Triggers);
 
+            if (dictionary != null)
+            {
+                // a style in a resource dictionary: no element gives the generator its font, the style's setters do
+                // (a style applied to an element registers through the values of the element)
+                FontGenerator.Instance.AddStyleFonts(style, null);
+            }
+
             return new CodeVariableReferenceExpression(variableName);
         }
 
